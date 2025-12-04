@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新加坡戰略旅遊儀表板 v8.0 (Bing直連版) | Singapore Strategic Travel Dashboard</title>
+    <style>
+        :root {
+            --primary-color: #003366; /* Trust Blue */
+            --secondary-color: #0056b3;
+            --accent-color: #FF5733; /* Vitality Orange */
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-dark: #2c3e50;
+            --text-light: #6c757d;
+            
+            /* Button Colors */
+            --btn-photo: #e83e8c;
+            --btn-blog: #17a2b8;
+            --btn-map: #28a745;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            font-size: 18px; /* High legibility */
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            color: var(--primary-color);
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border-bottom: 5px solid var(--accent-color);
+        }
+
+        h1 { margin: 0; font-size: 2.5em; font-weight: 900; }
+        .subtitle { font-size: 1.2em; color: var(--text-light); margin-top: 10px; }
+        .tech-note { font-size: 0.9em; color: #888; margin-top: 5px; }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: 2px solid var(--primary-color);
+            border-radius: 50px;
+            cursor: pointer;
+            background-color: white;
+            color: var(--primary-color);
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 51, 102, 0.3);
+        }
+
+        /* Section Visibility */
+        .section-container {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section-container.active { display: grid; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card Design */
+        .item-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            border: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border-color: var(--secondary-color);
+        }
+
+        /* Image Area */
+        .card-img-box {
+            height: 240px;
+            background-color: #e9ecef;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.3s;
+            display: block;
+        }
+
+        /* Content Area */
+        .card-content {
+            padding: 25px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 1.4em;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin: 0 0 5px 0;
+        }
+
+        .card-eng-name {
+            font-size: 0.9em;
+            color: #888;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+
+        .tag-container { margin-bottom: 15px; }
+        
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .tag-core { background: #fff3cd; color: #856404; }
+        .tag-risk { background: #f8d7da; color: #721c24; }
+        .tag-safe { background: #d4edda; color: #155724; }
+
+        .card-desc {
+            font-size: 1em;
+            color: #444;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        /* Smart Buttons */
+        .smart-links {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-top: auto;
+            border-top: 1px dashed #ddd;
+            padding-top: 15px;
+        }
+
+        .smart-btn {
+            display: block;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: background 0.2s;
+            color: white;
+        }
+
+        .btn-photo { background-color: var(--btn-photo); }
+        .btn-photo:hover { background-color: #c9196d; }
+
+        .btn-blog { background-color: var(--btn-blog); }
+        .btn-blog:hover { background-color: #117a8b; }
+
+        .btn-map { background-color: var(--btn-map); }
+        .btn-map:hover { background-color: #218838; }
+
+        /* Fallback for Broken Images */
+        .img-fallback {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+        .fallback-icon { font-size: 3em; margin-bottom: 10px; }
+        
+        .source-credit {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            font-size: 0.6em;
+            color: rgba(255,255,255,0.8);
+            background: rgba(0,0,0,0.6);
+            padding: 2px 5px;
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            .section-container { grid-template-columns: 1fr; }
+        }
+    </style>
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.section-container').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active');
+        }
+
+        function handleImageError(img, icon) {
+            img.style.display = 'none';
+            var fallback = document.createElement('div');
+            fallback.className = 'img-fallback';
+            fallback.innerHTML = '<div class="fallback-icon">' + icon + '</div><div>暫無預覽<br>請點擊下方「Google 真實照片」</div>';
+            img.parentNode.appendChild(fallback);
+        }
+    </script>
+</head>
+<body>
+
+    <div class="header">
+        <h1>新加坡戰略旅遊儀表板 v8.0</h1>
+        <div class="subtitle">Singapore Strategic Travel Dashboard</div>
+        <div class="tech-note">影像來源：Bing Search Tech (直連穿透技術)</div>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav-tabs">
+        <button class="nav-btn active" id="btn-attractions" onclick="switchTab('attractions')">🏛️ 15個 戰略景點</button>
+        <button class="nav-btn" id="btn-restaurants" onclick="switchTab('restaurants')">🦀 15間 績優美食</button>
+        <button class="nav-btn" id="btn-snacks" onclick="switchTab('snacks')">🍰 15款 流動點心</button>
+    </div>
+
+    <!-- 1. ATTRACTIONS -->
+    <div id="attractions" class="section-container active">
+        <!-- Asset 1 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Gardens%20by%20the%20Bay%20Singapore%20Supertree%20Grove%20daytime&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Gardens by the Bay" onerror="handleImageError(this, '🌳')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">濱海灣花園</h3>
+                <span class="card-eng-name">Gardens by the Bay</span>
+                <div class="tag-container"><span class="tag tag-core">核心資產</span><span class="tag tag-safe">冷氣區</span></div>
+                <p class="card-desc">包含雲霧林、花穹與超級樹。新加坡必訪首選，科技與自然的結合。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Gardens+by+the+Bay+Singapore+2025" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=濱海灣花園+攻略+2025+部落客" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Gardens+by+the+Bay" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset 2 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Jewel%20Changi%20Airport%20Rain%20Vortex%20Waterfall&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Jewel Changi" onerror="handleImageError(this, '💎')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">星耀樟宜</h3>
+                <span class="card-eng-name">Jewel Changi Airport</span>
+                <div class="tag-container"><span class="tag tag-core">核心資產</span><span class="tag tag-safe">全冷氣</span></div>
+                <p class="card-desc">全球最高室內瀑布「雨漩渦」，結合購物與景觀的極致體驗。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Jewel+Changi+Airport+Rain+Vortex" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=星耀樟宜+攻略+2025" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Jewel+Changi+Airport" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset 3 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Merlion%20Park%20Singapore%20Statue%20Daytime&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Merlion Park" onerror="handleImageError(this, '🦁')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">魚尾獅公園</h3>
+                <span class="card-eng-name">Merlion Park</span>
+                <div class="tag-container"><span class="tag tag-core">地標</span><span class="tag tag-risk">酷熱</span></div>
+                <p class="card-desc">國家圖騰，與金沙酒店對望的最佳拍照點。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Merlion+Park+Singapore+photo" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=魚尾獅公園+拍照攻略" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Merlion+Park" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset 4 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Marina%20Bay%20Sands%20Skypark%20Observation%20Deck%20View&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="MBS Skypark" onerror="handleImageError(this, '🏙️')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">金沙空中花園</h3>
+                <span class="card-eng-name">MBS Skypark</span>
+                <div class="tag-container"><span class="tag tag-core">景觀</span></div>
+                <p class="card-desc">位於57樓，俯瞰新加坡海峽與城市天際線的絕佳高點。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Marina+Bay+Sands+Skypark+View" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=金沙空中花園+攻略" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Marina+Bay+Sands+Skypark" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset 5 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Universal%20Studios%20Singapore%20Globe%20Entrance&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="USS" onerror="handleImageError(this, '🎢')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">新加坡環球影城</h3>
+                <span class="card-eng-name">Universal Studios Singapore</span>
+                <div class="tag-container"><span class="tag tag-core">娛樂</span><span class="tag tag-risk">排隊</span></div>
+                <p class="card-desc">聖淘沙島上，適合家庭遊玩，需預留一整天。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Universal+Studios+Singapore" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=新加坡環球影城+攻略+2025" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Universal+Studios+Singapore" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset 6 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=SEA%20Aquarium%20Singapore%20Open%20Ocean%20Habitat&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="SEA Aquarium" onerror="handleImageError(this, '🐠')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">S.E.A. 海洋館</h3>
+                <span class="card-eng-name">S.E.A. Aquarium</span>
+                <div class="tag-container"><span class="tag tag-core">親子</span><span class="tag tag-safe">全冷氣</span></div>
+                <p class="card-desc">世界級的大型水族館，避暑與親子同遊的好選擇。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=SEA+Aquarium+Singapore" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=SEA海洋館+攻略" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=S.E.A.+Aquarium+Singapore" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset 7 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Singapore%20Flyer%20Ferris%20Wheel%20View&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Singapore Flyer" onerror="handleImageError(this, '🎡')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">新加坡摩天觀景輪</h3>
+                <span class="card-eng-name">Singapore Flyer</span>
+                <div class="tag-container"><span class="tag tag-core">夜景</span><span class="tag tag-safe">包廂冷氣</span></div>
+                <p class="card-desc">亞洲最大的觀景輪，一圈約30分鐘，夜景尤佳。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Singapore+Flyer+View" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=新加坡摩天輪+心得" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Singapore+Flyer" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset 8 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=National%20Gallery%20Singapore%20Interior%20Architecture&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="National Gallery" onerror="handleImageError(this, '🎨')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">新加坡國家美術館</h3>
+                <span class="card-eng-name">National Gallery Singapore</span>
+                <div class="tag-container"><span class="tag tag-core">文化</span><span class="tag tag-safe">全冷氣</span></div>
+                <p class="card-desc">由舊最高法院改建，建築本身即是藝術品，冷氣強。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=National+Gallery+Singapore+Architecture" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=新加坡國家美術館+攻略" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=National+Gallery+Singapore" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset 9 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=ArtScience%20Museum%20Singapore%20Building%20Lotus&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="ArtScience Museum" onerror="handleImageError(this, '🪷')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">藝術科學博物館</h3>
+                <span class="card-eng-name">ArtScience Museum</span>
+                <div class="tag-container"><span class="tag tag-core">網美打卡</span><span class="tag tag-safe">全冷氣</span></div>
+                <p class="card-desc">蓮花造型建築，Future World展覽是必拍的互動光影秀。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=ArtScience+Museum+Future+World" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=藝術科學博物館+展覽" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=ArtScience+Museum" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset 10 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Buddha%20Tooth%20Relic%20Temple%20Singapore%20Chinatown&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Buddha Tooth Relic Temple" onerror="handleImageError(this, '🏯')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">牛車水佛牙寺</h3>
+                <span class="card-eng-name">Buddha Tooth Relic Temple</span>
+                <div class="tag-container"><span class="tag tag-core">宗教文化</span><span class="tag tag-safe">全冷氣</span></div>
+                <p class="card-desc">宏偉的唐代風格建築，內部金碧輝煌，免費參觀。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Buddha+Tooth+Relic+Temple+Singapore" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=牛車水佛牙寺+參觀" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Buddha+Tooth+Relic+Temple" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset 11 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Tan%20Teng%20Niah%20House%20Little%20India%20Singapore&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Little India" onerror="handleImageError(this, '🕌')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">小印度 (陳東齡故居)</h3>
+                <span class="card-eng-name">Little India (Tan Teng Niah)</span>
+                <div class="tag-container"><span class="tag tag-core">異國風情</span></div>
+                <p class="card-desc">色彩繽紛的歷史建築與印度文化區，視覺衝擊強烈。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Tan+Teng+Niah+House" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=小印度+陳東齡故居" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=House+of+Tan+Teng+Niah" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset 12 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Sultan%20Mosque%20Kampong%20Glam%20Singapore&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Kampong Glam" onerror="handleImageError(this, '🕋')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">甘榜格南</h3>
+                <span class="card-eng-name">Kampong Glam (Sultan Mosque)</span>
+                <div class="tag-container"><span class="tag tag-core">文青必去</span></div>
+                <p class="card-desc">新加坡最古老的清真寺，周邊哈芝巷 (Haji Lane) 充滿文青小店。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Sultan+Mosque+Haji+Lane" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=甘榜格南+哈芝巷+攻略" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Sultan+Mosque+Singapore" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset 13 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Night%20Safari%20Singapore%20Tram%20Experience&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Night Safari" onerror="handleImageError(this, '🐆')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">夜間野生動物園</h3>
+                <span class="card-eng-name">Night Safari</span>
+                <div class="tag-container"><span class="tag tag-core">獨家體驗</span></div>
+                <p class="card-desc">全球首座夜間動物園，搭乘遊園車觀察夜行性動物。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Night+Safari+Singapore" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=夜間野生動物園+攻略" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Night+Safari+Singapore" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset 14 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=River%20Wonders%20Singapore%20Manatee&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="River Wonders" onerror="handleImageError(this, '🐼')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">河川生態園</h3>
+                <span class="card-eng-name">River Wonders</span>
+                <div class="tag-container"><span class="tag tag-core">生態</span></div>
+                <p class="card-desc">以淡水生態為主題，主要看點是亞馬遜河探險與大熊貓。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=River+Wonders+Singapore" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=河川生態園+攻略" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=River+Wonders" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset 15 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Clarke%20Quay%20Singapore%20Night%20View&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Clarke Quay" onerror="handleImageError(this, '⛵')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">克拉碼頭</h3>
+                <span class="card-eng-name">Clarke Quay</span>
+                <div class="tag-container"><span class="tag tag-core">夜生活</span></div>
+                <p class="card-desc">新加坡河畔的夜生活中心，搭乘遊船 (River Cruise) 的最佳起點。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Clarke+Quay+Singapore+Night" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=克拉碼頭+夜景" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Clarke+Quay" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. RESTAURANTS -->
+    <div id="restaurants" class="section-container">
+        <!-- Food 1 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Jumbo%20Seafood%20Singapore%20Chilli%20Crab&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Chilli Crab" onerror="handleImageError(this, '🦀')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">辣椒螃蟹</h3>
+                <span class="card-eng-name">Chilli Crab (Jumbo/Long Beach)</span>
+                <div class="tag-container"><span class="tag tag-core">國菜</span><span class="tag tag-risk">預約</span></div>
+                <p class="card-desc">國菜等級。必點炸饅頭蘸那酸甜微辣的濃郁醬汁。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Singapore+Chilli+Crab+Jumbo" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=珍寶海鮮+辣椒螃蟹+食記" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Jumbo+Seafood" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food 2 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Song%20Fa%20Bak%20Kut%20Teh%20Singapore%20Dish&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Bak Kut Teh" onerror="handleImageError(this, '🍲')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">松發肉骨茶</h3>
+                <span class="card-eng-name">Song Fa Bak Kut Teh</span>
+                <div class="tag-container"><span class="tag tag-core">必吃</span></div>
+                <p class="card-desc">潮州式白湯，胡椒味濃郁，排骨軟嫩，可無限續湯。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Song+Fa+Bak+Kut+Teh" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=松發肉骨茶+食記" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Song+Fa+Bak+Kut+Teh" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food 3 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Tian%20Tian%20Hainanese%20Chicken%20Rice%20Singapore&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Chicken Rice" onerror="handleImageError(this, '🐔')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">海南雞飯</h3>
+                <span class="card-eng-name">Tian Tian / Boon Tong Kee</span>
+                <div class="tag-container"><span class="tag tag-core">國民美食</span></div>
+                <p class="card-desc">推薦：Maxwell熟食中心的「天天」(米其林推薦) 或 有冷氣的「文東記」。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Tian+Tian+Chicken+Rice" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=天天海南雞飯+食記" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Tian+Tian+Hainanese+Chicken+Rice" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food 4 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=328%20Katong%20Laksa%20Singapore%20Bowl&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Laksa" onerror="handleImageError(this, '🍜')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">328 加東叻沙</h3>
+                <span class="card-eng-name">328 Katong Laksa</span>
+                <div class="tag-container"><span class="tag tag-core">娘惹味</span></div>
+                <p class="card-desc">米粉剪短，只用湯匙吃的正宗叻沙。椰奶濃郁微辣。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=328+Katong+Laksa" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=328加東叻沙+食記" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=328+Katong+Laksa" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food 5 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Lau%20Pa%20Sat%20Satay%20Street%20Night&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Satay" onerror="handleImageError(this, '🍢')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">老巴剎沙嗲</h3>
+                <span class="card-eng-name">Lau Pa Sat Satay Street</span>
+                <div class="tag-container"><span class="tag tag-core">街頭燒烤</span></div>
+                <p class="card-desc">每晚7點封街燒烤。炭火烤肉串配花生醬，氣氛極佳。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Lau+Pa+Sat+Satay" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=老巴剎+沙嗲+推薦" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Lau+Pa+Sat" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food 6 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Singapore%20Hokkien%20Mee%20Noodle&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Hokkien Mee" onerror="handleImageError(this, '🦐')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">福建蝦麵</h3>
+                <span class="card-eng-name">Hokkien Mee</span>
+                <div class="tag-container"><span class="tag tag-core">鮮味</span></div>
+                <p class="card-desc">黃麵與米粉混合，吸飽濃郁蝦高湯，必加參巴辣椒。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Singapore+Hokkien+Mee" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=新加坡+福建蝦麵+推薦" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Nam+Sing+Hokkien+Fried+Mee" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food 7 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Char%20Kway%20Teow%20Singapore%20Hawker&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Char Kway Teow" onerror="handleImageError(this, '🥘')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">炒粿條</h3>
+                <span class="card-eng-name">Char Kway Teow</span>
+                <div class="tag-container"><span class="tag tag-core">鑊氣</span></div>
+                <p class="card-desc">醬油色重口味，講究「鑊氣」，通常含血蛤 (Cockles)。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Char+Kway+Teow+Singapore" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=新加坡+炒粿條+推薦" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Outram+Park+Fried+Kway+Teow+Mee" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food 8 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=The%20Coconut%20Club%20Singapore%20Nasi%20Lemak&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Nasi Lemak" onerror="handleImageError(this, '🍚')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">椰漿飯 (The Coconut Club)</h3>
+                <span class="card-eng-name">Nasi Lemak</span>
+                <div class="tag-container"><span class="tag tag-core">精緻化</span></div>
+                <p class="card-desc">米其林必比登推薦。充滿椰香的米飯配上多汁炸雞。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=The+Coconut+Club+Singapore" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=The+Coconut+Club+食記" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=The+Coconut+Club" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food 9 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Muthu's%20Curry%20Singapore%20Fish%20Head&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Fish Head Curry" onerror="handleImageError(this, '🐟')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">咖哩魚頭 (Muthu's)</h3>
+                <span class="card-eng-name">Fish Head Curry</span>
+                <div class="tag-container"><span class="tag tag-core">印度風味</span></div>
+                <p class="card-desc">新加坡獨創的印度料理。魚頭肉質鮮嫩，醬汁酸辣開胃。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Muthu's+Curry+Fish+Head" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=Muthu's+Curry+食記" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Muthu's+Curry" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food 10 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Zam%20Zam%20Singapore%20Murtabak%20Dish&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Murtabak" onerror="handleImageError(this, '🥞')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">Zam Zam 印度煎餅</h3>
+                <span class="card-eng-name">Murtabak</span>
+                <div class="tag-container"><span class="tag tag-core">百年老店</span></div>
+                <p class="card-desc">包著羊肉或雞肉的厚實煎餅，份量巨大，蘇丹回教堂對面。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Zam+Zam+Singapore+Murtabak" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=Zam+Zam+Singapore+食記" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Singapore+Zam+Zam" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food 11 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Geylang%20Lor%209%20Frog%20Porridge%20Singapore&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Frog Porridge" onerror="handleImageError(this, '🐸')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">芽籠九巷田雞粥</h3>
+                <span class="card-eng-name">Frog Porridge</span>
+                <div class="tag-container"><span class="tag tag-core">宵夜</span></div>
+                <p class="card-desc">宮保口味田雞配白粥。環境較雜亂但很有在地風味。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Geylang+Lor+9+Frog+Porridge" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=芽籠九巷田雞粥+食記" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Geylang+Lor+9+Frog+Porridge" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food 12 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Roti%20Prata%20with%20Curry%20Singapore&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Roti Prata" onerror="handleImageError(this, '🥐')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">印度甩餅</h3>
+                <span class="card-eng-name">Roti Prata</span>
+                <div class="tag-container"><span class="tag tag-core">早餐</span></div>
+                <p class="card-desc">外酥內軟，推薦沾咖哩吃。亦有加蛋 (Plaster) 或起司口味。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Singapore+Roti+Prata" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=Springleaf+Prata+Place+食記" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Springleaf+Prata+Place" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food 13 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Dian%20Xiao%20Er%20Herbal%20Duck%20Singapore&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Duck Rice" onerror="handleImageError(this, '🦆')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">店小二 (當歸烤鴨)</h3>
+                <span class="card-eng-name">Dian Xiao Er</span>
+                <div class="tag-container"><span class="tag tag-core">舒適餐飲</span></div>
+                <p class="card-desc">藥膳風味的當歸烤鴨，鴨皮酥脆帶有中藥甜香。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Dian+Xiao+Er+Duck" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=店小二+新加坡+食記" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Dian+Xiao+Er" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food 14 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Yong%20Tau%20Foo%20Singapore%20Hawker&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Yong Tau Foo" onerror="handleImageError(this, '🥣')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">釀豆腐</h3>
+                <span class="card-eng-name">Yong Tau Foo</span>
+                <div class="tag-container"><span class="tag tag-core">清淡</span></div>
+                <p class="card-desc">客家傳統美食，自行夾取蔬菜與豆腐料，可選湯或乾拌。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Singapore+Yong+Tau+Foo" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=新加坡+釀豆腐+推薦" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Xiu+Ji+Ikan+Bilis+Yong+Tau+Fu" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food 15 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Keng%20Eng%20Kee%20Seafood%20Moonlight%20Hor%20Fun&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Zi Char" onerror="handleImageError(this, '🔥')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">瓊榮記海鮮 (煮炒)</h3>
+                <span class="card-eng-name">Keng Eng Kee Seafood</span>
+                <div class="tag-container"><span class="tag tag-core">大排檔</span></div>
+                <p class="card-desc">推薦：瓊榮記 (KEK)。必點月光河粉、咖啡排骨。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Keng+Eng+Kee+Seafood" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=瓊榮記海鮮+必點" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Keng+Eng+Kee+Seafood" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. SNACKS -->
+    <div id="snacks" class="section-container">
+        <!-- Snack 1 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Ya%20Kun%20Kaya%20Toast%20Set&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Kaya Toast" onerror="handleImageError(this, '🍞')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">亞坤咖椰吐司</h3>
+                <span class="card-eng-name">Ya Kun Kaya Toast</span>
+                <div class="tag-container"><span class="tag tag-core">必吃早餐</span></div>
+                <p class="card-desc">酥脆吐司夾冷牛油與咖椰醬，配上兩顆半熟蛋與Kopi。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Ya+Kun+Kaya+Toast" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=亞坤+必點" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Ya+Kun+Kaya+Toast" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snack 2 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Bengawan%20Solo%20Pandan%20Cake%20Box&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Pandan Cake" onerror="handleImageError(this, '🍰')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">斑蘭蛋糕 (Bengawan Solo)</h3>
+                <span class="card-eng-name">Pandan Cake</span>
+                <div class="tag-container"><span class="tag tag-core">伴手禮</span></div>
+                <p class="card-desc">綠色的戚風蛋糕，充滿斑蘭葉的獨特香氣。機場可買。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Bengawan+Solo+Pandan+Cake" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=Bengawan+Solo+推薦" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Bengawan+Solo" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snack 3 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Singapore%20Street%20Ice%20Cream%20Sandwich&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Ice Cream" onerror="handleImageError(this, '🍦')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">街頭冰淇淋</h3>
+                <span class="card-eng-name">Ice Cream Sandwich</span>
+                <div class="tag-container"><span class="tag tag-core">懷舊</span></div>
+                <p class="card-desc">烏節路常見推車。用彩色吐司夾切塊冰淇淋。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Singapore+Ice+Cream+Sandwich" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=新加坡+街頭冰淇淋" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Orchard+Road+Ice+Cream" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snack 4 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Cendol%20Dessert%20Singapore&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Chendol" onerror="handleImageError(this, '🍧')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">珍多冰</h3>
+                <span class="card-eng-name">Chendol</span>
+                <div class="tag-container"><span class="tag tag-core">消暑</span></div>
+                <p class="card-desc">綠色粉條配紅豆、椰奶與濃郁的椰糖(Gula Melaka)。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Singapore+Chendol" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=新加坡+珍多冰+推薦" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Old+Amoy+Chendol" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snack 5 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Irvins%20Salted%20Egg%20Fish%20Skin%20Pack&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Fish Skin" onerror="handleImageError(this, '🐟')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">鹹蛋魚皮</h3>
+                <span class="card-eng-name">Irvins Salted Egg</span>
+                <div class="tag-container"><span class="tag tag-core">伴手禮</span></div>
+                <p class="card-desc">推薦：Irvins。極度酥脆且濃郁，號稱危險的成癮零食。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Irvins+Salted+Egg+Fish+Skin" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=Irvins+鹹蛋魚皮+推薦" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Irvins+Singapore" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snack 6 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Old%20Chang%20Kee%20Curry%20Puff%20Singapore&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Curry Puff" onerror="handleImageError(this, '🥟')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">老曾記咖哩餃</h3>
+                <span class="card-eng-name">Old Chang Kee</span>
+                <div class="tag-container"><span class="tag tag-core">便利</span></div>
+                <p class="card-desc">隨處可見的黃色招牌，咖哩餃內餡飽滿微辣。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Old+Chang+Kee+Curry+Puff" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=老曾記+必吃" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Old+Chang+Kee" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snack 7 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Ondeh%20Ondeh%20Kuih%20Singapore&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Ondeh Ondeh" onerror="handleImageError(this, '🟢')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">椰絲球</h3>
+                <span class="card-eng-name">Ondeh Ondeh</span>
+                <div class="tag-container"><span class="tag tag-core">娘惹糕</span></div>
+                <p class="card-desc">綠色糯米球裹椰絲，咬下會「爆漿」出液態椰糖。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Ondeh+Ondeh+Singapore" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=Bengawan+Solo+Ondeh+Ondeh" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Bengawan+Solo" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snack 8 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Kueh%20Lapis%20Singapore%20Layer%20Cake&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Kueh Lapis" onerror="handleImageError(this, '🍰')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">千層糕</h3>
+                <span class="card-eng-name">Kueh Lapis</span>
+                <div class="tag-container"><span class="tag tag-core">傳統工藝</span></div>
+                <p class="card-desc">層層堆疊的香料蛋糕，口感紮實油潤。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Kueh+Lapis+Singapore" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=Kueh+Lapis+推薦" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Bengawan+Solo" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snack 9 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Ang%20Ku%20Kueh%20Singapore%20Ji%20Xiang&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Ang Ku Kueh" onerror="handleImageError(this, '🔴')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">吉祥紅龜粿</h3>
+                <span class="card-eng-name">Ji Xiang Ang Ku Kueh</span>
+                <div class="tag-container"><span class="tag tag-core">傳統</span></div>
+                <p class="card-desc">吉祥(Ji Xiang)是名店。外皮Q彈，內餡多為花生或綠豆。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Ji+Xiang+Ang+Ku+Kueh" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=吉祥紅龜粿+食記" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Ji+Xiang+Confectionery" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snack 10 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Lao%20Ban%20Soya%20Beancurd%20Singapore&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Tau Huay" onerror="handleImageError(this, '🍮')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">老伴豆花</h3>
+                <span class="card-eng-name">Lao Ban Soya Beancurd</span>
+                <div class="tag-container"><span class="tag tag-core">清爽</span></div>
+                <p class="card-desc">口感像布丁一樣滑順，與台灣傳統豆花不同。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Lao+Ban+Soya+Beancurd" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=老伴豆花+食記" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Lao+Ban+Soya+Beancurd" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snack 11 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Putu%20Piring%20Singapore%20Haig%20Road&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Putu Piring" onerror="handleImageError(this, '🧁')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">嘟嘟糕</h3>
+                <span class="card-eng-name">Putu Piring</span>
+                <div class="tag-container"><span class="tag tag-core">街頭</span></div>
+                <p class="card-desc">蒸熱的米粉糕包著椰糖，Netflix介紹過。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Putu+Piring+Singapore" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=Putu+Piring+食記" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Haig+Road+Putu+Piring" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snack 12 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Durian%20Puff%20Singapore%20Beard%20Papa&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Durian Puff" onerror="handleImageError(this, '🥯')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">榴槤泡芙</h3>
+                <span class="card-eng-name">Durian Puffs</span>
+                <div class="tag-container"><span class="tag tag-core">挑戰</span></div>
+                <p class="card-desc">不敢吃生榴槤的入門款。內餡是濃郁的貓山王榴槤泥。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Singapore+Durian+Puff" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=新加坡+榴槤泡芙+推薦" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Beard+Papa+Singapore" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snack 13 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Ice%20Kachang%20Dessert%20Singapore&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Ice Kachang" onerror="handleImageError(this, '🍧')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">紅豆冰</h3>
+                <span class="card-eng-name">Ice Kachang</span>
+                <div class="tag-container"><span class="tag tag-core">色彩繽紛</span></div>
+                <p class="card-desc">像座山的刨冰，淋上彩色糖漿，底部藏有紅豆、果凍和玉米。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Ice+Kachang+Singapore" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=Ice+Kachang+食記" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Jin+Jin+Hot/Cold+Dessert" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snack 14 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Teh%20Tarik%20Singapore%20Drink&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Teh Tarik" onerror="handleImageError(this, '☕')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">拉茶</h3>
+                <span class="card-eng-name">Teh Tarik</span>
+                <div class="tag-container"><span class="tag tag-core">飲品</span></div>
+                <p class="card-desc">印度式奶茶，透過「拉」的動作產生泡沫，口感滑順香濃。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Teh+Tarik+Singapore" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=Teh+Tarik+新加坡+推薦" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Bhai+Sarbat" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Snack 15 -->
+        <div class="item-card">
+            <div class="card-img-box">
+                <img src="https://tse1.mm.bing.net/th?q=Cheng%20Tng%20Singapore%20Dessert&w=600&h=338&c=7&rs=1" 
+                     class="card-img" alt="Cheng Tng" onerror="handleImageError(this, '🥣')">
+                <div class="source-credit">Bing Images</div>
+            </div>
+            <div class="card-content">
+                <h3 class="card-title">清湯</h3>
+                <span class="card-eng-name">Cheng Tng</span>
+                <div class="tag-container"><span class="tag tag-core">養生</span></div>
+                <p class="card-desc">含有桂圓、蓮子、胖大海的養生甜湯，冷熱皆宜。</p>
+                <div class="smart-links">
+                    <a href="https://www.google.com/search?tbm=isch&q=Cheng+Tng+Singapore" target="_blank" class="smart-btn btn-photo">📷 Google 真實照片</a>
+                    <a href="https://www.google.com/search?q=新加坡+清湯+推薦" target="_blank" class="smart-btn btn-blog">🔍 看網紅/部落客介紹</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Ye+Lai+Xiang+Cheng+Tng" target="_blank" class="smart-btn btn-map">📍 Google 地圖導航</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
